@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title>FailureTools | Revisão local</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="audit.js"></script>
+<script defer src="ui.js"></script>
+</head>
+<body>
+<header><strong><span>FT</span> FailureTools</strong><small>Processamento local</small></header>
+<main>
+<p class="kicker">REVISÃO DE SEGURANÇA</p>
+<h1>Confira sua configuração</h1>
+<p>Identifique controles ausentes e veja como ajustá-los. Seus dados ficam neste navegador.</p>
+<section aria-label="Entrada">
+<div class="tabs"><button id="project" aria-pressed="true">Projeto</button><button id="site" aria-pressed="false">Site HTTPS</button></div>
+<div id="folder">
+<h2>Selecione a raiz do projeto</h2>
+<p>Usamos apenas nomes de arquivos para conferir a configuração. O navegador pode pedir confirmação de envio, mas a análise é local.</p>
+<input hidden type="file" webkitdirectory multiple id="files">
+<button class="primary" id="pick">Escolher pasta</button>
+</div>
+<div hidden id="web">
+<h2><label for="response">Cabeçalhos da resposta HTTPS</label></h2>
+<p>Em Rede no navegador, selecione o documento HTML e copie só os cabeçalhos da resposta final. Remova cookies, tokens e dados pessoais.</p>
+<textarea id="response" rows="5" spellcheck="false" autocomplete="off" placeholder="Content-Type: text/html"></textarea>
+<button class="primary" id="check">Verificar cabeçalhos</button>
+</div>
+<button id="demo">Testar com exemplo</button>
+</section>
+<p role="status" id="status"></p>
+<section hidden id="report">
+<div class="row"><h2 id="title"></h2><button id="export">Salvar JSON</button><button id="clear">Limpar</button></div>
+<p>Prioridade indica a ordem de revisão. Cada alerta precisa de confirmação no contexto do projeto.</p>
+<div id="list"></div>
+</section>
+</main>
+<footer>FailureTools 1.0 &nbsp; / &nbsp; brunnnodeveloper</footer>
+</body></html>
