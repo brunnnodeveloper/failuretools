@@ -10,7 +10,7 @@
 <script defer src="ui.js"></script>
 </head>
 <body>
-<header><strong><span>FT</span> FailureTools</strong><small>Análise local</small></header>
+<header><strong><span>FT</span> FailureTools</strong><small>FailureTools 1.2</small></header>
 <main>
 <p class="kicker">REVISÃO DE SEGURANÇA</p>
 <h1>Confira sua configuração</h1>
@@ -28,6 +28,7 @@
 <p>Consulte os cabeçalhos públicos sem enviar cookies ou credenciais.</p>
 <input type="url" id="url" value="https://loja.brunnojob.tech/" maxlength="128" autocomplete="off" spellcheck="false">
 <button id="analyze" class="primary">Analisar URL</button>
+<p hidden id="schedule">A loja é verificada automaticamente a cada 6 horas. O botão carrega o último relatório publicado.</p>
 <p id="localHelp">Para usar a URL, execute <code>node server.js</code> e abra http://127.0.0.1:8787/.</p>
 <details><summary>Alternativa offline</summary>
 <h2><label for="response">Cabeçalhos da resposta HTTPS</label></h2>
@@ -44,5 +45,5 @@
 <div id="list"></div>
 </section>
 </main>
-<footer>FailureTools 1.1 &nbsp; / &nbsp; brunnnodeveloper</footer>
+<footer>FailureTools 1.2 &nbsp; / &nbsp; brunnnodeveloper</footer>
 </body></html>

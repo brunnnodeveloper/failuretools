@@ -2,7 +2,11 @@
 
 Revisão local de configurações de projetos e páginas HTML servidas por HTTPS. Cada alerta inclui uma prioridade, um identificador e uma ação sugerida. A ferramenta funciona sem dependências externas, telemetria ou cadastro.
 
-## Análise por URL
+## [Abrir FailureTools no navegador](https://brunnnodeveloper.github.io/failuretools/)
+
+Sem instalação ou conta. Selecione **Ver última análise** para ler a verificação da loja. O horário aparece no fuso do navegador. O GitHub Actions consulta a página inicial a cada seis horas e após alterações na main. Pode haver atrasos. O botão carrega o último resultado publicado. A partir de oito horas, a interface destaca a defasagem. A análise de pastas e de cabeçalhos colados continua local. O site publica apenas a interface e o relatório dos cinco controles da loja.
+
+## Consulta ao vivo por URL no servidor local
 
 Com Node.js 22 ou superior, execute na pasta do projeto.
 

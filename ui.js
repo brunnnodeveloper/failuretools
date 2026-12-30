@@ -73,7 +73,13 @@ byId("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
-const online = location.origin === "http://127.0.0.1:8787";
+const pages = location.origin === "https://brunnnodeveloper.github.io";
+const online = pages || location.origin === "http://127.0.0.1:8787";
+if (pages) {
+  byId("analyze").textContent = "Ver última análise";
+  byId("schedule").hidden = false;
+  byId("url").readOnly = true;
+}
 byId("localHelp").hidden = online;
 byId("analyze").disabled = !online;
 if (online) select(false);
@@ -86,22 +92,30 @@ byId("analyze").onclick = async () => {
   reset();
   const requestId = generation;
   const url = byId("url").value.trim();
-  byId("status").textContent = "Consultando a loja por HTTPS…";
+  byId("status").textContent = pages ? "Carregando o relatório…" : "Consultando a loja por HTTPS…";
   byId("analyze").disabled = true;
   try {
-    const response = await fetch("/review", {
+    const response = pages
+      ? await fetch("./review.json", { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(15000) })
+      : await fetch("/review", {
       method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }), signal: AbortSignal.timeout(15000)
     });
     const result = await response.json();
     if (requestId !== generation) return;
-    if (!response.ok) {
-      byId("status").textContent = result.error;
+    const when = new Date(result.checkedAt).toLocaleString("pt-BR");
+    if (result.error) {
+      byId("status").textContent = result.error + (pages ? " Última tentativa em " + when : "");
       return;
     }
-    show(result.url + " · HTTP " + result.status, () => result);
+    if (!response.ok) {
+      byId("status").textContent = "Consulta indisponível.";
+      return;
+    }
+    const stale = pages && Date.now() - Date.parse(result.checkedAt) > 8 * 3600000;
+    show(result.url + " · HTTP " + result.status + " · " + when + (stale ? " · Relatório antigo" : ""), () => result);
   } catch {
-    if (requestId === generation) byId("status").textContent = "Consulta indisponível. Verifique o servidor local e tente novamente.";
+    if (requestId === generation) byId("status").textContent = pages ? "Relatório indisponível. Tente novamente mais tarde." : "Verifique o servidor local e tente novamente.";
   } finally {
     byId("analyze").disabled = false;
   }
