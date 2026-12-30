@@ -2,12 +2,24 @@
 
 Revisão local de configurações de projetos e páginas HTML servidas por HTTPS. Cada alerta inclui uma prioridade, um identificador e uma ação sugerida. A ferramenta funciona sem dependências externas, telemetria ou cadastro.
 
-## Interface em português
+## Análise por URL
+
+Com Node.js 22 ou superior, execute na pasta do projeto.
+
+```bash
+node server.js
+```
+
+Abra http://127.0.0.1:8787/ e clique em **Analisar URL**. A página inicial autorizada já vem preenchida. Para encerrar, use Ctrl+C no terminal. O servidor aceita conexões locais. Redes com proxy corporativo podem exigir Node.js 24 atualizado com `node --use-env-proxy --use-system-ca server.js`.
+
+O modo por URL aceita apenas https://loja.brunnojob.tech/ e faz uma consulta HTTPS sem cookies, sem credenciais e sem seguir redirecionamentos. A loja recebe a conexão como em uma visita normal. O programa descarta o corpo, avalia os cabeçalhos de uma resposta HTML 200 e inclui a URL e o horário no relatório. As políticas aplicadas no HTML ficam fora desta verificação. Um alerta HSTS pode ocorrer mesmo quando o HTTPS funciona.
+
+## Interface offline
 
 Baixe o repositório e abra index.html com os arquivos JS e CSS na mesma pasta. Se o navegador restringir arquivos locais, use um servidor local na pasta do FailureTools, por exemplo `python -m http.server 8080 --bind 127.0.0.1`, e abra http://127.0.0.1:8080. Use **Testar com exemplo** para conhecer cada modo.
 
 - **Projeto** — escolha a raiz de uma pasta que você mantém. O navegador enumera os nomes, inclusive de subpastas. O aplicativo compara nomes predefinidos sem ler o conteúdo dos arquivos. Em projetos grandes, prefira a CLI.
-- **Site HTTPS** — nas ferramentas do navegador, abra Rede, selecione o documento HTML final do seu site e copie apenas os cabeçalhos de resposta. Remova cookies, tokens e dados pessoais antes de colar. O aplicativo não consulta URLs.
+- **Site HTTPS** — nas ferramentas do navegador, abra Rede, selecione o documento HTML final do seu site e copie apenas os cabeçalhos de resposta. Remova cookies, tokens e dados pessoais antes de colar. A alternativa offline funciona sem consultar URLs.
 - **Salvar JSON** — exporta controles, prioridades e recomendações sem incluir caminhos de entrada, cabeçalhos originais ou valores privados. Use **Limpar** para descartar a análise na página.
 
 ## Terminal
@@ -17,6 +29,7 @@ Use Node.js 22 ou superior e execute na pasta do FailureTools.
 ```bash
 node cli.js projeto /caminho/do/projeto
 node cli.js projeto . --json
+node cli.js site https://loja.brunnojob.tech/ --json
 node cli.js site --json < resposta.txt
 node --test audit.test.js
 ```

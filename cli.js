@@ -34,9 +34,17 @@ async function run() {
   if (json) args.pop();
   let report;
   if (mode === "projeto" && args.length === 1) report = audit.project(names(args[0]));
+  else if (mode === "site" && args.length === 1) {
+    try {
+      report = await require("./site.js").reviewSite(args[0]);
+    } catch (error) {
+      console.error(error.message);
+      return 1;
+    }
+  }
   else if (mode === "site" && !args.length) report = audit.headers(await readHeaders());
   else {
-    console.error("node cli.js projeto PASTA [--json]  |  node cli.js site [--json] < resposta.txt");
+    console.error("node cli.js projeto PASTA [--json]  |  node cli.js site [URL] [--json]");
     return 1;
   }
   if (json) console.log(JSON.stringify(report, null, 2));

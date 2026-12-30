@@ -29,3 +29,7 @@ article b{font-size:14px;color:#086751}
 .revisão b{color:#885000}
 article p{margin:6px 0}
 footer{padding:24px 0;font-size:14px}
+#url{box-sizing:border-box;width:100%;padding:12px;font:inherit;border:1px solid #8fa4bc;border-radius:9px;margin-bottom:16px}
+details{margin-top:20px}
+summary{cursor:pointer;color:#184cbd;font-weight:650}
+button:disabled{opacity:.62;cursor:wait}

@@ -1,8 +1,10 @@
 "use strict";
 const byId = id => document.getElementById(id);
 let current;
+let generation = 0;
 
 function reset() {
+  generation++;
   current = null;
   byId("report").hidden = true;
   byId("list").replaceChildren();
@@ -26,6 +28,7 @@ function element(tag, text) {
 }
 
 function show(source, analyze) {
+  generation++;
   try {
     const result = analyze();
     reset();
@@ -68,4 +71,38 @@ byId("export").onclick = () => {
   link.download = "failuretools.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+
+const online = location.origin === "http://127.0.0.1:8787";
+byId("localHelp").hidden = online;
+byId("analyze").disabled = !online;
+if (online) select(false);
+
+byId("url").oninput = reset;
+byId("url").onkeydown = event => {
+  if (event.key === "Enter") byId("analyze").click();
+};
+byId("analyze").onclick = async () => {
+  reset();
+  const requestId = generation;
+  const url = byId("url").value.trim();
+  byId("status").textContent = "Consultando a loja por HTTPS…";
+  byId("analyze").disabled = true;
+  try {
+    const response = await fetch("/review", {
+      method: "POST", credentials: "omit", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }), signal: AbortSignal.timeout(15000)
+    });
+    const result = await response.json();
+    if (requestId !== generation) return;
+    if (!response.ok) {
+      byId("status").textContent = result.error;
+      return;
+    }
+    show(result.url + " · HTTP " + result.status, () => result);
+  } catch {
+    if (requestId === generation) byId("status").textContent = "Consulta indisponível. Verifique o servidor local e tente novamente.";
+  } finally {
+    byId("analyze").disabled = false;
+  }
 };
