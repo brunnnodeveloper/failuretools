@@ -8,6 +8,9 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="audit.js"></script>
+<script defer src="lib/model.js"></script>
+<script defer src="lib/render.js"></script>
+<script defer src="lib/disclosure.js"></script>
 <script defer src="ui.js"></script>
 </head>
 <body>
@@ -28,8 +31,8 @@
 <div class="hero">
   <div>
     <p class="kicker" data-en="Security review">Revisão de segurança</p>
-    <h1 data-en="Check your setup">Confira sua configuração</h1>
-    <p data-en="Check file names and HTTPS headers. These checks do not confirm vulnerabilities.">Confira nomes de arquivos e cabeçalhos HTTPS. Essas verificações não confirmam vulnerabilidades.</p>
+    <h1 data-en="Review your setup">Confira sua configuração</h1>
+    <p data-en="Review CLI reports, file names and HTTPS headers locally.">Revise relatórios da CLI, nomes de arquivos e cabeçalhos HTTPS localmente.</p>
   </div>
   <svg class="art" viewBox="0 0 320 200" fill="none" stroke="currentColor" aria-hidden="true">
     <defs>
@@ -53,10 +56,22 @@
 </div>
 <section class="card">
 <div class="tabs">
+  <button id="imports" aria-pressed="false" data-en="Reports">Relatórios</button>
   <button id="site" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span data-en="HTTPS site">Site HTTPS</span></button>
   <button id="project" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg><span data-en="Project">Projeto</span></button>
 </div>
 <div class="body">
+<div id="importPanel" hidden>
+<h2 data-en="Open a CLI report">Abrir relatório da CLI</h2>
+<p data-en="Use only authorized data. Files stay in this tab. For certificates, import the JSON produced by the CLI.">Use apenas dados autorizados. Os arquivos ficam nesta aba. Para certificados, importe o JSON gerado pela CLI.</p>
+<input id="reportFile" hidden type="file" accept=".json,application/json">
+<button id="drop" data-en="Drop report.json here or choose a file · 1 MiB">Arraste o report.json ou escolha um arquivo · 1 MiB</button>
+<details><summary data-en="Paste report JSON">Colar relatório JSON</summary>
+<label for="pasteReport">failuretools.report/1</label>
+<textarea rows="5" id="pasteReport" spellcheck="false" autocomplete="off"></textarea>
+<button class="primary" id="loadReport" data-en="Open report">Abrir relatório</button>
+</details>
+</div>
 <div id="folder">
 <h2 data-en="Select the project root folder">Selecione a raiz do projeto</h2>
 <p data-en="Only file names are checked. Your browser may ask you to confirm an upload, but the files stay on your device.">Verificamos apenas os nomes dos arquivos. O navegador pode pedir confirmação de envio, mas os arquivos ficam no seu dispositivo.</p>
@@ -82,6 +97,7 @@
 <button id="demo" data-en="Try an example">Testar com exemplo</button>
 </section>
 <p role="status" id="status"></p>
+<section hidden id="dashboard" aria-live="polite"></section>
 <section hidden id="report">
 <div class="row"><h2 id="title"></h2><button id="export" data-en="Save JSON">Salvar JSON</button><button id="clear" data-en="Clear">Limpar</button></div>
 <p data-en="Priority suggests what to review first. Confirm each alert in the context of your project.">A prioridade sugere o que revisar primeiro. Confirme cada alerta no contexto do projeto.</p>

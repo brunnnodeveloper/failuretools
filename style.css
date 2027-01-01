@@ -90,3 +90,25 @@ a {color:var(--accent); font-weight:700; text-decoration:none}
   header {flex-direction:column; align-items:stretch; padding:16px 0}
   .controls {justify-content:space-between}
 }
+[hidden] {display:none!important}
+#drop {width:100%; padding:32px 14px; border:2px dashed var(--line); color:var(--accent); background:var(--surface)}
+#drop:hover,#drop.over {border-color:var(--accent)}
+#importPanel details {margin-bottom:12px}
+#dashboard {margin-top:28px; overflow-wrap:anywhere}
+.stats {display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:20px 0}
+.stats div,select,pre {background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px; color:var(--text)}
+.stats div {font-size:14px; background:var(--panel)}
+.stats strong {font:700 28px monospace; color:var(--accent); margin-top:6px}
+#dashboard p {margin:6px 0; font-size:15px}
+#dashboard a {display:inline-block; margin-top:16px}
+#dashboard label {font-size:14px; font-weight:600}
+select {display:block; font:inherit; padding:9px; margin-top:4px; width:100%}
+pre {white-space:pre-wrap; font-size:14px}
+#dashboard .row {margin:16px 0}
+#dashboard button {font-size:13px; padding:10px}
+@media(max-width:600px) {
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .tabs {gap:10px; justify-content:space-between; padding:0 10px}
+  .tabs button {font-size:13px}
+  .tabs svg {display:none}
+}

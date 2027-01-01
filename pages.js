@@ -5,8 +5,9 @@ const { reviewSite } = require("./site.js");
 
 async function publishInterface(destination) {
   await mkdir(destination, { recursive: true });
+  await mkdir(destination + "/lib", { recursive: true });
   let html = await readFile("index.html", "utf8");
-  for (const name of ["favicon.svg", "style.css", "ui.js", "audit.js"]) {
+  for (const name of ["favicon.svg", "style.css", "ui.js", "audit.js", "lib/model.js", "lib/render.js", "lib/disclosure.js"]) {
     const content = await readFile(name);
     const version = createHash("sha256").update(content).digest("hex").slice(0, 16);
     html = html.replaceAll(`"${name}"`, `"${name}?v=${version}"`);

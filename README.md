@@ -98,15 +98,25 @@ Use `--at` with a UTC instant such as `2026-01-01T00:00:00.000Z` to reproduce an
 - The HTTP section records the original file digest, declared time if present, JSON pointers and existing priorities. The source does not include raw headers. An unsuccessful check cannot establish whether a header was absent or ineffective. Severity stays null. Known demo labels are rejected, but file authenticity must be verified independently.
 - The certificate section records the SHA-256 fingerprint and the inclusive validity interval. It does not establish trust, hostname matching, chain validity, revocation, protocol support or association with the HTTP report.
 - Review the Nginx examples in staging. Merge directives with existing policies and account for header inheritance. Report-only CSP does not enforce restrictions.
-- The output schema `failuretools.report/1` is separate from the v1 input format. The web interface does not import it yet.
+- The output schema `failuretools.report/1` is separate from the v1 input format. Open the Reports tab at [FailureTools](https://security.brunnodev.store/) and drop, select or paste the complete JSON.
 
-The command lives in `cli/report.js`. Data handling and rendering are separate in `lib/report.js` and `lib/render.js`. Run `node --test audit.test.js test/report.test.js` to test both the existing application and the reporting module.
+The command lives in `cli/report.js`. Data handling and rendering are separate in `lib/report.js` and `lib/render.js`. Run `node --test` to test both the existing application and the reporting module.
+
+## Local dashboard
+
+After loading the page, you can disconnect. Report files stay in memory until cleared or the page closes. Only language and theme preferences persist. The HTTPS site tab also accepts pasted headers. For a public certificate, first generate a report with the CLI using `--cert`. Remaining days are complete 24-hour periods at the assessment time.
+
+Review priority and evidence are displayed separately. The dashboard rebuilds recommendations locally from known control IDs. Imported free text and snippets are discarded. Review the source file independently before relying on its statements. The displayed digest identifies the original input referenced by the CLI.
+
+Top actions cover the full report regardless of filters. Card actions export a single check with schema `failuretools.check/1`, which cannot replace the full report for import. Markdown follows the interface language. JSON retains the CLI format. The private notice is a draft copied locally for review. Nothing is sent.
+
+Examples target Nginx, Apache with mod_headers, Express response handlers before headers are sent, and generic response headers for Cloudflare transform rules. Test in staging. Keep existing directives when updating a policy.
 
 ## Run locally
 
 For the live storefront check, run `node server.js` and open [the local interface](http://127.0.0.1:8787/). Stop it with Ctrl+C. On networks that require a system proxy and trust store, recent Node.js 24 versions support `node --use-env-proxy --use-system-ca server.js`.
 
-For offline checks, open `index.html` alongside its JavaScript and CSS files. If your browser restricts local files, use the local server above. Run the test suite with `node --test audit.test.js test/report.test.js`.
+For offline checks, open `index.html` alongside its JavaScript and CSS files. If your browser restricts local files, use the local server above. Run the test suite with `node --test`.
 
 ## Security and license
 

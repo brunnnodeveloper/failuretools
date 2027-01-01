@@ -1,10 +1,18 @@
 "use strict";
 const byId = id => document.getElementById(id);
 let current;
+let imported;
+let importError = false;
 let generation = 0;
 
 function reset() {
   generation++;
+  imported = null;
+  importError = false;
+  byId("pasteReport").value = "";
+  byId("reportFile").value = "";
+  byId("dashboard").replaceChildren();
+  byId("dashboard").hidden = true;
   notice = null;
   current = null;
   byId("report").hidden = true;
@@ -14,12 +22,13 @@ function reset() {
   byId("response").value = "";
 }
 
-function select(project) {
+function select(mode) {
   reset();
-  byId("folder").hidden = !project;
-  byId("web").hidden = project;
-  byId("project").setAttribute("aria-pressed", String(project));
-  byId("site").setAttribute("aria-pressed", String(!project));
+  for (const [tab, panel] of [["project", "folder"], ["site", "web"], ["imports", "importPanel"]]) {
+    byId(panel).hidden = tab !== mode;
+    byId(tab).setAttribute("aria-pressed", String(tab === mode));
+  }
+  byId("demo").hidden = mode === "imports";
 }
 
 function element(tag, text) {
@@ -96,6 +105,7 @@ function setLanguage(value) {
   byId("analyze").textContent = pages ? t("Ver última análise", "View latest report") : t("Analisar URL", "Analyze URL");
   setTheme(document.documentElement.dataset.theme);
   render();
+  drawDashboard();
 }
 
 function dateText(time) {
@@ -158,8 +168,8 @@ function show(source, analyze) {
   byId("status").scrollIntoView({ block: "start" });
 }
 
-byId("project").onclick = () => select(true);
-byId("site").onclick = () => select(false);
+byId("project").onclick = () => select("project");
+byId("site").onclick = () => select("site");
 byId("pick").onclick = () => byId("files").click();
 byId("files").onchange = event => {
   const paths = Array.from(event.target.files, file => file.webkitRelativePath.split("/").slice(1).join("/"));
@@ -186,7 +196,7 @@ if (pages) {
 }
 byId("localHelp").hidden = online;
 byId("analyze").disabled = !online;
-if (online) select(false);
+select("imports");
 
 byId("url").oninput = reset;
 byId("url").onkeydown = event => {
@@ -231,3 +241,190 @@ setLanguage(preference("language", ["pt", "en"], navigator.language.startsWith("
 systemTheme.onchange = () => setTheme(themePreference());
 for (const id of ["pt", "en"]) byId(id).onclick = () => choose("language", id, setLanguage);
 byId("theme").onclick = () => choose("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark", setTheme);
+
+function action(label, handler) {
+  const button = element("button", label);
+  button.onclick = handler;
+  return button;
+}
+
+async function copyText(text, feedback) {
+  feedback.replaceChildren();
+  try {
+    await navigator.clipboard.writeText(text);
+    feedback.textContent = t("Copiado.", "Copied.");
+  } catch {
+    const box = document.createElement("textarea");
+    box.readOnly = true;
+    box.value = text;
+    box.setAttribute("aria-label", t("Texto para copiar", "Text to copy"));
+    feedback.append(t("Copie o texto selecionado.", "Copy the selected text."), box);
+    box.select();
+  }
+}
+
+function download(text, name, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function choices(label, options, selected, change) {
+  const wrapper = element("label", label);
+  const field = document.createElement("select");
+  for (const [value, name] of options) field.add(new Option(name, value));
+  field.value = selected;
+  field.onchange = () => change(field.value);
+  wrapper.append(field);
+  return wrapper;
+}
+
+function toolsFor(report, check) {
+  const bar = element("div", "");
+  bar.className = "row";
+  const feedback = element("div", "");
+  feedback.setAttribute("role", "status");
+  const copy = value => copyText(value, feedback);
+  const suffix = check ? "-" + check.id : "";
+  const md = () => renderReport(report, "markdown", language, check?.id);
+  const plan = (check ? [check] : report.headers?.checks ?? []).filter(c => c.guidance)
+    .map(c => c.guidance.nginx).join("\n");
+  if (plan) bar.append(action(t("Copiar plano Nginx", "Copy Nginx plan"), () => copy(plan)));
+  bar.append(action(t("Copiar Markdown", "Copy Markdown"), () => copy(md())),
+    action(t("Baixar JSON", "Download JSON"), () => {
+      const data = check ? { schema: "failuretools.check/1", evaluatedAt: report.evaluatedAt,
+        sha256: report.headers.sha256, checkedAt: report.headers.checkedAt, check } : report;
+      download(JSON.stringify(data, null, 2), "report" + suffix + ".json", "application/json");
+    }),
+    action(t("Baixar Markdown", "Download Markdown"), () => download(md(), "report" + suffix + ".md", "text/markdown")));
+  if (!check) bar.append(action(t("Copiar aviso privado", "Copy private notice"), () => copy(disclosure(report, language))));
+  const group = document.createElement("div");
+  group.append(bar, feedback);
+  return group;
+}
+
+function reportCard(report, check) {
+  const card = document.createElement("article");
+  const level = { high: t("Alta", "High"), review: t("Revisão", "Review"), ok: "OK" };
+  card.className = check.priority === "high" ? "alta" : check.priority;
+  card.append(element("b", check.id + " / " + t("Prioridade", "Priority") + " · " + level[check.priority]),
+    element("h3", check.control), element("p", t("Evidência", "Evidence") + " · " + check.evidence.pointer + " = " + check.evidence.value),
+    element("p", t("Severidade não informada", "Severity not provided")),
+    element("p", t(check.purpose, descriptions[check.id][0])));
+  if (check.guidance) {
+    card.append(element("p", t(check.guidance.action, descriptions[check.id][1])));
+    const feedback = element("div", "");
+    for (const [key, name] of platforms) {
+      const details = document.createElement("details");
+      const code = check.guidance[key];
+      details.append(element("summary", name), element("pre", code),
+        action(t("Copiar exemplo", "Copy snippet"), () => copyText(code, feedback)));
+      card.append(details);
+    }
+    card.append(feedback);
+  }
+  const ref = element("a", "OWASP · HTTP Headers");
+  ref.href = check.reference;
+  ref.target = "_blank";
+  ref.rel = "noopener noreferrer";
+  card.append(ref, toolsFor(report, check));
+  return card;
+}
+
+function drawDashboard() {
+  const root = byId("dashboard");
+  root.replaceChildren();
+  root.hidden = !imported;
+  if (importError) byId("status").textContent = t("Use um único JSON da CLI válido de até 1 MiB.", "Choose one valid CLI JSON file up to 1 MiB.");
+  if (!imported) return;
+  const { report, priority, status } = imported;
+  const { headers, certificate } = report;
+  const heading = element("div", "");
+  heading.className = "row";
+  heading.append(element("h2", t("Relatório local", "Local report")), action(t("Limpar", "Clear"), reset));
+  root.append(heading, element("p", t("Avaliação", "Assessment") + " · " + dateText(report.evaluatedAt)),
+    element("p", t(report.scope, englishScope)));
+  if (headers) {
+    const stats = element("div", "");
+    stats.className = "stats";
+    for (const [label, count] of [[t("Controles", "Checks"), headers.checks.length],
+      [t("Alertas", "Alerts"), headers.alerts], [t("Prioridade alta", "High priority"), headers.high],
+      ["OK", headers.checks.length - headers.alerts]]) {
+      const stat = element("div", label);
+      stat.append(element("strong", count));
+      stats.append(stat);
+    }
+    root.append(stats, element("p", "HTTP · " + (headers.checkedAt ? dateText(headers.checkedAt) : t("Sem data", "Undated"))),
+      element("p", "SHA-256 · " + headers.sha256));
+  }
+  if (certificate) {
+    const panel = element("article", "");
+    const days = remainingDays(report);
+    panel.append(element("h3", "X.509 · " + (certificate.withinValidityPeriod ? t("Dentro da validade", "Within validity period") :
+      days < 0 ? t("Expirado", "Expired") : t("Ainda não válido", "Not yet valid"))),
+      element("p", dateText(certificate.notBefore) + " — " + dateText(certificate.notAfter)),
+      element("p", t("Dias completos restantes na avaliação", "Full days remaining at assessment") + " · " + Math.max(0, days)),
+      element("p", "SHA-256 · " + certificate.fingerprint256));
+    root.append(panel);
+  }
+  root.append(toolsFor(report));
+  if (!headers) return;
+  const filters = element("div", "");
+  filters.className = "row";
+  const results = element("div", "");
+  function refresh() {
+    const matches = filtered(report, imported.priority, imported.status);
+    results.replaceChildren(...matches.map(check => reportCard(report, check)));
+    if (!matches.length) results.append(element("p", t("Nenhum resultado neste filtro.", "No matching results.")));
+  }
+  filters.append(choices(t("Prioridade de revisão", "Review priority"),
+    [["", t("Todas", "All")], ["high", t("Alta", "High")], ["review", t("Revisão", "Review")], ["ok", "OK"]],
+    priority, value => { imported.priority = value; refresh(); }),
+    choices("Status", [["", t("Todos", "All")], ["alert", t("Alertas", "Alerts")], ["ok", "OK"]],
+      status, value => { imported.status = value; refresh(); }));
+  root.append(filters, element("p", t("Teste os exemplos em homologação. As ações no topo incluem todo o relatório.",
+    "Test examples in staging. Top actions include the entire report.")), results);
+  refresh();
+}
+
+async function openReport(read) {
+  reset();
+  const request = generation;
+  try {
+    const text = await read();
+    if (request !== generation) return;
+    imported = { report: parseReport(text), priority: "", status: "" };
+  } catch {
+    if (request !== generation) return;
+    importError = true;
+  }
+  drawDashboard();
+  byId(importError ? "status" : "dashboard").scrollIntoView({ block: "start" });
+}
+
+function loadFiles(files) {
+  const [file] = files;
+  const count = files.length;
+  openReport(() => {
+    if (count !== 1 || file.size > 1048576) throw new Error();
+    return file.text();
+  });
+}
+
+byId("imports").onclick = () => select("imports");
+byId("loadReport").onclick = () => {
+  const text = byId("pasteReport").value;
+  openReport(() => text);
+};
+byId("reportFile").onchange = event => loadFiles(event.target.files);
+const drop = byId("drop");
+drop.onclick = () => byId("reportFile").click();
+drop.ondragover = event => { event.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = event => {
+  event.preventDefault();
+  drop.classList.remove("over");
+  loadFiles(event.dataTransfer.files);
+};
