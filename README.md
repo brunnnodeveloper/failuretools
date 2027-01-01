@@ -83,11 +83,30 @@ The CLI keeps the original command names. Use `projeto` for a folder and `site` 
 
 High priority reflects the HSTS and CSP review policy in FailureTools. It is independent of CVSS.
 
+## Offline evidence reports
+
+Use local files you are authorized to review. The report command accepts a previously exported FailureTools v1 HTTP report, one public PEM certificate, or both. It makes no network requests. Keep reports outside the repository and review them before sharing.
+
+```bash
+node cli.js report --headers-json review.json
+node cli.js report --headers-json review.json --cert public.pem --format json > report.json
+node cli.js report --headers-json review.json --cert public.pem --format markdown > report.md
+```
+
+Use `--at` with a UTC instant such as `2026-01-01T00:00:00.000Z` to reproduce an assessment. The default is the current time. Each input must be a regular file of at most 1 MiB. Output uses Portuguese prose and stable JSON keys. Exit code 0 means the report was generated. Exit code 1 means generation failed.
+
+- The HTTP section records the original file digest, declared time if present, JSON pointers and existing priorities. The source does not include raw headers. An unsuccessful check cannot establish whether a header was absent or ineffective. Severity stays null. Known demo labels are rejected, but file authenticity must be verified independently.
+- The certificate section records the SHA-256 fingerprint and the inclusive validity interval. It does not establish trust, hostname matching, chain validity, revocation, protocol support or association with the HTTP report.
+- Review the Nginx examples in staging. Merge directives with existing policies and account for header inheritance. Report-only CSP does not enforce restrictions.
+- The output schema `failuretools.report/1` is separate from the v1 input format. The web interface does not import it yet.
+
+The command lives in `cli/report.js`. Data handling and rendering are separate in `lib/report.js` and `lib/render.js`. Run `node --test audit.test.js test/report.test.js` to test both the existing application and the reporting module.
+
 ## Run locally
 
 For the live storefront check, run `node server.js` and open [the local interface](http://127.0.0.1:8787/). Stop it with Ctrl+C. On networks that require a system proxy and trust store, recent Node.js 24 versions support `node --use-env-proxy --use-system-ca server.js`.
 
-For offline checks, open `index.html` alongside its JavaScript and CSS files. If your browser restricts local files, use the local server above. Run the test suite with `node --test audit.test.js`.
+For offline checks, open `index.html` alongside its JavaScript and CSS files. If your browser restricts local files, use the local server above. Run the test suite with `node --test audit.test.js test/report.test.js`.
 
 ## Security and license
 
