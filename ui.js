@@ -178,7 +178,7 @@ byId("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
 
-const pages = location.origin === "https://brunnnodeveloper.github.io";
+const pages = ["https://brunnnodeveloper.github.io", "https://security.brunnodev.store"].includes(location.origin);
 const online = pages || location.origin === "http://127.0.0.1:8787";
 if (pages) {
   byId("schedule").hidden = false;
