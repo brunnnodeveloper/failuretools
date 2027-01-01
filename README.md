@@ -1,58 +1,96 @@
-# FailureTools
+<h1 align="center">FailureTools</h1>
 
-Revisão local de configurações de projetos e páginas HTML servidas por HTTPS. Cada alerta inclui uma prioridade, um identificador e uma ação sugerida. A ferramenta funciona sem dependências externas, telemetria ou cadastro.
+<p align="center">
+  <strong>Spot missing security settings in project folders and HTTP headers.</strong><br>
+  Get a prioritized checklist with a practical fix for each alert.
+</p>
 
-## [Abrir FailureTools no navegador](https://brunnnodeveloper.github.io/failuretools/)
+<p align="center">
+  <a href="https://brunnnodeveloper.github.io/failuretools/"><img src="https://img.shields.io/badge/Open%20FailureTools-184CBD?style=for-the-badge" alt="Open FailureTools in your browser"></a>
+</p>
 
-Sem instalação ou conta. Selecione **Ver última análise** para ler a verificação da loja. O horário aparece no fuso do navegador. O GitHub Actions consulta a página inicial a cada seis horas e após alterações na main. Pode haver atrasos. O botão carrega o último resultado publicado. A partir de oito horas, a interface destaca a defasagem. A análise de pastas e de cabeçalhos colados continua local. O site publica apenas a interface e o relatório dos cinco controles da loja.
+<p align="center">
+  <a href="https://github.com/brunnnodeveloper/failuretools/actions/workflows/test.yml"><img src="https://github.com/brunnnodeveloper/failuretools/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests on main"></a>
+  <a href="https://github.com/brunnnodeveloper/failuretools/actions/workflows/pages.yml"><img src="https://github.com/brunnnodeveloper/failuretools/actions/workflows/pages.yml/badge.svg?branch=main" alt="GitHub Pages deployment"></a>
+  <img src="https://img.shields.io/badge/Node.js-22%2B-26734D" alt="Node.js 22 or later">
+  <img src="https://img.shields.io/badge/runtime%20dependencies-0-10685B" alt="Zero runtime dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-435675" alt="MIT license"></a>
+</p>
 
-## Consulta ao vivo por URL no servidor local
+[![FailureTools preview showing the HTTPS review panel](docs/media/preview.png)](https://brunnnodeveloper.github.io/failuretools/)
 
-Com Node.js 22 ou superior, execute na pasta do projeto.
+<p align="center">
+  <strong><a href="https://brunnnodeveloper.github.io/failuretools/">Launch the web app</a></strong> ·
+  <a href="#product-tour">Watch the demo</a> ·
+  <a href="#command-line">Use the CLI</a>
+</p>
 
-```bash
-node server.js
-```
+Developed by [brunnojob](https://brunnojob.tech/).
 
-Abra http://127.0.0.1:8787/ e clique em **Analisar URL**. A página inicial autorizada já vem preenchida. Para encerrar, use Ctrl+C no terminal. O servidor aceita conexões locais. Redes com proxy corporativo podem exigir Node.js 24 atualizado com `node --use-env-proxy --use-system-ca server.js`.
+## Product tour
 
-O modo por URL aceita apenas https://loja.brunnojob.tech/ e faz uma consulta HTTPS sem cookies, sem credenciais e sem seguir redirecionamentos. A loja recebe a conexão como em uma visita normal. O programa descarta o corpo, avalia os cabeçalhos de uma resposta HTML 200 e inclui a URL e o horário no relatório. As políticas aplicadas no HTML ficam fora desta verificação. Um alerta HSTS pode ocorrer mesmo quando o HTTPS funciona.
+Open the [web app](https://brunnnodeveloper.github.io/failuretools/) and choose the built-in example under the HTTPS tab. It runs five checks on sample headers. Review the two high-priority alerts first, then save the report as JSON. No account, installation or API key required.
 
-## Interface offline
+[![Animated 3D walkthrough of the sample, findings and JSON export](docs/media/demo.gif)](docs/media/demo.mp4)
 
-Baixe o repositório e abra index.html com os arquivos JS e CSS na mesma pasta. Se o navegador restringir arquivos locais, use um servidor local na pasta do FailureTools, por exemplo `python -m http.server 8080 --bind 127.0.0.1`, e abra http://127.0.0.1:8080. Use **Testar com exemplo** para conhecer cada modo.
+[Download the 9-second MP4](https://raw.githubusercontent.com/brunnnodeveloper/failuretools/main/docs/media/demo.mp4) · [View the still preview](docs/media/preview.png)
 
-- **Projeto** — escolha a raiz de uma pasta que você mantém. O navegador enumera os nomes, inclusive de subpastas. O aplicativo compara nomes predefinidos sem ler o conteúdo dos arquivos. Em projetos grandes, prefira a CLI.
-- **Site HTTPS** — nas ferramentas do navegador, abra Rede, selecione o documento HTML final do seu site e copie apenas os cabeçalhos de resposta. Remova cookies, tokens e dados pessoais antes de colar. A alternativa offline funciona sem consultar URLs.
-- **Salvar JSON** — exporta controles, prioridades e recomendações sem incluir caminhos de entrada, cabeçalhos originais ou valores privados. Use **Limpar** para descartar a análise na página.
+The interface and recommendations are in Brazilian Portuguese. The example uses fictional data. The storefront report is a separate, scheduled check.
 
-## Terminal
+## Choose a review
 
-Use Node.js 22 ou superior e execute na pasta do FailureTools.
-
-```bash
-node cli.js projeto /caminho/do/projeto
-node cli.js projeto . --json
-node cli.js site https://loja.brunnojob.tech/ --json
-node cli.js site --json < resposta.txt
-node --test audit.test.js
-```
-
-A saída 0 indica ausência de alertas altos, 1 indica erro de uso ou entrada e 2 indica pelo menos um alerta alto. Em automação, trate 1 e 2 separadamente. O relatório vai para a saída padrão. Limite de entrada HTTP de 65.536 unidades de texto UTF-16.
-
-## Cobertura
-
-| Código | Controle observado |
+| Task | How it works |
 | --- | --- |
-| PR01–PR04 | Política de segurança, .gitignore, arquivos locais de ambiente e configuração de atualizações |
-| JS01 | Arquivo de versões fixadas quando há package.json |
-| DK01 | Lista de exclusões quando há Dockerfile |
-| WEB01 | HSTS com max-age positivo |
-| WEB02 | CSP com diretiva script-src ou default-src |
-| WEB03 | X-Content-Type-Options com nosniff |
-| WEB04 | Referrer-Policy explícita entre as opções recomendadas |
-| WEB05 | Diretiva frame-ancestors ou X-Frame-Options restritivo |
+| Check a project | Select the project tab and choose the root folder. The browser compares file names locally without reading file contents or uploading the folder. For large projects, use the CLI. |
+| Review your own HTTPS headers | Open the offline option under the HTTPS tab. Paste one final HTML response header block after removing cookies, tokens and personal data. Analysis stays in your browser. |
+| View the storefront report | Select the latest analysis button. GitHub Actions checks [the configured storefront](https://loja.brunnojob.tech/) every six hours and on pushes to main. The page displays the last published result in your time zone and flags reports older than eight hours. |
 
-A prioridade alta sinaliza revisão de HSTS ou CSP conforme a política desta ferramenta. Não representa CVSS. Uma diretiva presente pode ter valores inadequados. O programa não valida certificados, força das políticas, conteúdo dos arquivos, rastreamento pelo Git ou controles centrais da organização. Cookies são ignorados. A ausência de alertas não certifica a segurança do sistema. Confira o resultado no contexto antes de alterar produção.
+The hosted app reads a snapshot. Only the local server and CLI can request a fresh check of the configured storefront. Both accept only its HTTPS home page, omit credentials and cookies, discard the body and reject redirects. URL reports include the public URL, HTTP status and timestamp. Reports omit raw header values and input file paths.
 
-Use em materiais próprios ou autorizados. Licença MIT.
+## What the checks cover
+
+| ID | Check |
+| --- | --- |
+| PR01–PR04 | Security policy, Git ignore file, local environment files and dependency update configuration |
+| JS01 | Recognized lockfile when a root package.json exists |
+| DK01 | Docker build exclusions when a root Dockerfile exists |
+| WEB01 | Strict Transport Security with a positive max-age |
+| WEB02 | Content Security Policy with a script-src or default-src directive |
+| WEB03 | X-Content-Type-Options set to nosniff |
+| WEB04 | Explicit Referrer-Policy matching a recommended value |
+| WEB05 | Frame embedding controls through frame-ancestors or X-Frame-Options |
+
+**Interpret results in context.** For example, a local environment file can trigger a reminder even when Git ignores it. A missing HSTS header can trigger an alert even when HTTPS works. The tool checks selected configuration signals. It does not inspect source code, verify Git tracking, grade certificate quality or establish that a policy is effective. A clean report cannot certify security.
+
+## Command line
+
+Use Node.js 22 or later. Run these commands from a local copy of this repository. No package installation is needed.
+
+```bash
+node cli.js projeto /path/to/project
+node cli.js projeto . --json
+node cli.js site --json < response-headers.txt
+node cli.js site https://loja.brunnojob.tech/ --json
+```
+
+The CLI keeps the original command names. Use `projeto` for a folder and `site` for headers or the configured URL. Header input is limited to 65,536 UTF-16 code units.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No high-priority alerts. Review reminders may remain. |
+| 1 | Invalid input, usage error or failed request. |
+| 2 | At least one high-priority alert. |
+
+High priority reflects the HSTS and CSP review policy in FailureTools. It is independent of CVSS.
+
+## Run locally
+
+For the live storefront check, run `node server.js` and open [the local interface](http://127.0.0.1:8787/). Stop it with Ctrl+C. On networks that require a system proxy and trust store, recent Node.js 24 versions support `node --use-env-proxy --use-system-ca server.js`.
+
+For offline checks, open `index.html` alongside its JavaScript and CSS files. If your browser restricts local files, use the local server above. Run the test suite with `node --test audit.test.js`.
+
+## Security and license
+
+Review only projects and data you own or are authorized to assess. Follow the [security policy](SECURITY.md) for private reporting.
+
+Released under the [MIT License](LICENSE).
