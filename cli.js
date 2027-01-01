@@ -31,6 +31,7 @@ async function readHeaders() {
 async function run() {
   const [mode, ...args] = process.argv.slice(2);
   if (mode === "report") return require("./cli/report.js").report(args);
+  if (mode?.startsWith("--")) return require("./cli/report.js").report([mode, ...args]);
   const json = args.at(-1) === "--json";
   if (json) args.pop();
   let report;

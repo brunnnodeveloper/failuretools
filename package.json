@@ -1,0 +1,13 @@
+{
+  "name": "failuretools",
+  "version": "1.3.0",
+  "description": "Offline FailureTools report comparison and export",
+  "license": "MIT",
+  "repository": "github:brunnnodeveloper/failuretools",
+  "homepage": "https://security.brunnodev.store/",
+  "type": "commonjs",
+  "engines": { "node": ">=22" },
+  "bin": { "failuretools": "bin/failuretools.js" },
+  "files": ["bin", "cli", "lib", "cli.js", "site.js", "audit.js", "examples/workflows"],
+  "scripts": { "test": "node --test" }
+}

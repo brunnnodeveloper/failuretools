@@ -1,0 +1,21 @@
+name: Compare local reports
+on: workflow_dispatch
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare sanitized reports
+        run: node bin/failuretools.js --diff reports/baseline.json reports/current.json --format sarif > results.sarif
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          sarif_file: results.sarif
+          category: failuretools
+      - name: Enforce review policy
+        run: node bin/failuretools.js --diff reports/baseline.json reports/current.json --fail-on high

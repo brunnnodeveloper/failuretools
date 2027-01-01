@@ -294,12 +294,14 @@ function toolsFor(report, check) {
   if (plan) bar.append(action(t("Copiar plano Nginx", "Copy Nginx plan"), () => copy(plan)));
   bar.append(action(t("Copiar Markdown", "Copy Markdown"), () => copy(md())),
     action(t("Baixar JSON", "Download JSON"), () => {
-      const data = check ? { schema: "failuretools.check/1", evaluatedAt: report.evaluatedAt,
+      const data = check ? { schema: "failuretools.check/1", sample: report.sample, evaluatedAt: report.evaluatedAt,
         sha256: report.headers.sha256, checkedAt: report.headers.checkedAt, check } : report;
       download(JSON.stringify(data, null, 2), "report" + suffix + ".json", "application/json");
     }),
     action(t("Baixar Markdown", "Download Markdown"), () => download(md(), "report" + suffix + ".md", "text/markdown")));
-  if (!check) bar.append(action(t("Copiar aviso privado", "Copy private notice"), () => copy(disclosure(report, language))));
+  bar.append(action(t("Baixar HTML", "Download HTML"), () =>
+    download(standalone(report, language, check?.id), "report" + suffix + ".html", "text/html;charset=utf-8")));
+  if (!check && !report.sample) bar.append(action(t("Copiar aviso privado", "Copy private notice"), () => copy(disclosure(report, language))));
   const group = document.createElement("div");
   group.append(bar, feedback);
   return group;
@@ -343,7 +345,7 @@ function drawDashboard() {
   const { headers, certificate } = report;
   const heading = element("div", "");
   heading.className = "row";
-  heading.append(element("h2", t("Relatório local", "Local report")), action(t("Limpar", "Clear"), reset));
+  heading.append(element("h2", report.sample ? t("Exemplo fictício", "Fictional example") : t("Relatório local", "Local report")), action(t("Limpar", "Clear"), reset));
   root.append(heading, element("p", t("Avaliação", "Assessment") + " · " + dateText(report.evaluatedAt)),
     element("p", t(report.scope, englishScope)));
   if (headers) {
@@ -414,6 +416,7 @@ function loadFiles(files) {
 }
 
 byId("imports").onclick = () => select("imports");
+byId("loadSample").onclick = () => openReport(() => JSON.stringify(sampleReport()));
 byId("loadReport").onclick = () => {
   const text = byId("pasteReport").value;
   openReport(() => text);

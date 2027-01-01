@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://brunnnodeveloper.github.io/failuretools/"><img src="https://img.shields.io/badge/Open%20FailureTools-184CBD?style=for-the-badge" alt="Open FailureTools in your browser"></a>
+  <a href="https://security.brunnodev.store/"><img src="https://img.shields.io/badge/Open%20FailureTools-184CBD?style=for-the-badge" alt="Open FailureTools in your browser"></a>
 </p>
 
 <p align="center">
@@ -17,25 +17,52 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-435675" alt="MIT license"></a>
 </p>
 
-[![FailureTools preview showing the HTTPS review panel](docs/media/preview.png)](https://brunnnodeveloper.github.io/failuretools/)
+[![FailureTools preview showing the HTTPS review panel](docs/media/preview.png)](https://security.brunnodev.store/)
 
 <p align="center">
-  <strong><a href="https://brunnnodeveloper.github.io/failuretools/">Launch the web app</a></strong> ·
+  <strong><a href="https://security.brunnodev.store/">Launch the web app</a></strong> ·
   <a href="#product-tour">Watch the demo</a> ·
   <a href="#command-line">Use the CLI</a>
 </p>
 
 Developed by [brunnojob](https://brunnojob.tech/).
 
+## Quick start
+
+Open [FailureTools on GitHub Pages](https://security.brunnodev.store/) and select **Reports → Load example** (**Relatórios → Carregar exemplo**). The fictional report includes five HTTP checks and a certificate. Switch languages, filter cards or use **Download HTML**. The self-contained file works offline without scripts or external assets. Review identifiers and dates before sharing. Sample reports stay labeled in exports and cannot be used as CI input.
+
+With Node.js 22+ and two local `failuretools.report/1` files from the same environment, run:
+
+```bash
+npx --yes github:brunnnodeveloper/failuretools --diff baseline.json current.json
+```
+
+The first GitHub download requires connectivity. Pin a reviewed commit with `#<commit>` for repeatable installs. From a local checkout, the following commands work offline with no dependency installation:
+
+```bash
+node bin/failuretools.js --input current.json --format sarif > results.sarif
+node bin/failuretools.js --diff baseline.json current.json --format markdown > changes.md
+node bin/failuretools.js --diff baseline.json current.json --format json --fail-on high
+```
+
+### CI policy
+
+Use the [manual workflow example](examples/workflows/report.yml) in a checkout of FailureTools with Node.js 22+ and GitHub Code Scanning enabled. Copy it into `.github/workflows/` only if you intend to upload results. Provide sanitized files at `reports/baseline.json` and `reports/current.json` before comparison. The workflow uploads SARIF to GitHub before applying the threshold. For local-only CI, omit the upload and use read-only permissions.
+
+- Compare matching sections in chronological order. The caller verifies the environment. Reports carry no target identity. Each HTTP control ID and certificate validity (CERT01) represents one check. A replaced certificate is assessed for validity, not identity. Fixed means no longer flagged in the supplied data.
+- JSON comparisons use `failuretools.diff/1` with `new`, `fixed` and `persistent` lists. Evidence pointers for HTTP refer to the original v1 input. Fixed entries use baseline evidence.
+- `--fail-on high` includes high-priority HTTP alerts and certificates outside their validity period. `--fail-on review` includes every alert. Both consider new and persistent items. Report commands print output before returning 2 when the threshold is met, 1 for invalid input, otherwise 0. Without a threshold, alerts do not change the report exit code.
+- SARIF 2.1.0 maps high to warning and review to note. These levels indicate review priority only. Locations refer to input files, using only the basename outside the working directory. Comparisons mark active results as new or unchanged and list resolved IDs under `runs[0].properties.fixedRuleIds`. Use repository-relative inputs available at the scanned commit for GitHub annotations.
+
 ## Product tour
 
-Open the [web app](https://brunnnodeveloper.github.io/failuretools/) and choose the built-in example under the HTTPS tab. It runs five checks on sample headers. Review the two high-priority alerts first, then save the report as JSON. No account, installation or API key required.
+Open the [web app](https://security.brunnodev.store/) and choose the built-in example under the HTTPS tab. It runs five checks on sample headers. Review the two high-priority alerts first, then save the report as JSON. No account, installation or API key required.
 
 [![Animated 3D walkthrough of the sample, findings and JSON export](docs/media/demo.gif)](docs/media/demo.mp4)
 
 [Download the 9-second MP4](https://raw.githubusercontent.com/brunnnodeveloper/failuretools/main/docs/media/demo.mp4) · [View the still preview](docs/media/preview.png)
 
-The interface and recommendations are in Brazilian Portuguese. The example uses fictional data. The storefront report is a separate, scheduled check.
+The dashboard supports Brazilian Portuguese and English. The example uses fictional data. The storefront report is a separate, scheduled check.
 
 ## Choose a review
 
@@ -93,7 +120,7 @@ node cli.js report --headers-json review.json --cert public.pem --format json > 
 node cli.js report --headers-json review.json --cert public.pem --format markdown > report.md
 ```
 
-Use `--at` with a UTC instant such as `2026-01-01T00:00:00.000Z` to reproduce an assessment. The default is the current time. Each input must be a regular file of at most 1 MiB. Output uses Portuguese prose and stable JSON keys. Exit code 0 means the report was generated. Exit code 1 means generation failed.
+Use `--at` with a UTC instant such as `2026-01-01T00:00:00.000Z` to reproduce an assessment. The default is the current time. Each input must be a regular file of at most 1 MiB. Output uses Portuguese prose and stable JSON keys. See [CI policy](#ci-policy) for exit codes.
 
 - The HTTP section records the original file digest, declared time if present, JSON pointers and existing priorities. The source does not include raw headers. An unsuccessful check cannot establish whether a header was absent or ineffective. Severity stays null. Known demo labels are rejected, but file authenticity must be verified independently.
 - The certificate section records the SHA-256 fingerprint and the inclusive validity interval. It does not establish trust, hostname matching, chain validity, revocation, protocol support or association with the HTTP report.
