@@ -6,6 +6,7 @@ const { reviewSite } = require("./site.js");
 
 const files = new Map([
   ["/", ["index.html", "text/html"]],
+  ["/favicon.svg", ["favicon.svg", "image/svg+xml"]],
   ["/style.css", ["style.css", "text/css"]],
   ["/ui.js", ["ui.js", "text/javascript"]],
   ["/audit.js", ["audit.js", "text/javascript"]]

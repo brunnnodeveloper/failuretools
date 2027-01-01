@@ -4,7 +4,7 @@ const { reviewSite } = require("./site.js");
 
 async function build() {
   await mkdir("public", { recursive: true });
-  for (const name of ["index.html", "style.css", "ui.js", "audit.js"]) {
+  for (const name of ["index.html", "favicon.svg", "style.css", "ui.js", "audit.js"]) {
     await copyFile(name, "public/" + name);
   }
   const url = "https://loja.brunnojob.tech/";

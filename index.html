@@ -3,47 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
-<title>FailureTools | Revisão local</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; form-action 'none'; base-uri 'none'">
+<title data-en="FailureTools | Security review">FailureTools | Revisão de segurança</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="audit.js"></script>
 <script defer src="ui.js"></script>
 </head>
 <body>
-<header><strong><span>FT</span> FailureTools</strong><small>FailureTools 1.2</small></header>
+<header>
+  <strong><img src="favicon.svg" width="36" height="36" alt="">FailureTools</strong>
+  <div class="controls">
+    <div class="languages"><button lang="pt-BR" id="pt" aria-label="Português">PT</button><button lang="en" id="en" aria-label="English">EN</button></div>
+    <button id="theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+        <path class="moon" d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/>
+      </svg>
+    </button>
+  </div>
+</header>
 <main>
-<p class="kicker">REVISÃO DE SEGURANÇA</p>
-<h1>Confira sua configuração</h1>
-<p>Identifique controles ausentes e veja como ajustá-los. A consulta por URL acessa apenas a página inicial da loja.</p>
-<section aria-label="Entrada">
-<div class="tabs"><button id="project" aria-pressed="true">Projeto</button><button id="site" aria-pressed="false">Site HTTPS</button></div>
+<div class="hero">
+  <div>
+    <p class="kicker" data-en="Security review">Revisão de segurança</p>
+    <h1 data-en="Check your setup">Confira sua configuração</h1>
+    <p data-en="Review project files or HTTPS headers and see what to adjust.">Revise arquivos do projeto ou cabeçalhos HTTPS e veja o que ajustar.</p>
+  </div>
+  <svg class="art" viewBox="0 0 320 200" fill="none" stroke="currentColor" aria-hidden="true">
+    <defs>
+      <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".85" fill="currentColor" stroke="none"/></pattern>
+      <g id="layer" stroke-linejoin="round">
+        <path d="M74 88v10q0 4 6 7l73 37q7 3 14 0l73-37q6-3 6-7V88" fill="var(--panel)"/>
+        <path d="M80 82l73-37q7-3 14 0l73 37q12 6 0 12l-73 37q-7 3-14 0L80 94q-12-6 0-12Z" fill="var(--surface)"/>
+        <path d="m92 95 66 33 71-36" opacity=".35"/>
+        <path d="M190 125l13-6m5-3 5-2" stroke-width="3"/>
+      </g>
+    </defs>
+    <rect stroke="none" width="320" height="200" fill="url(#dots)" opacity=".4"/>
+    <g opacity=".7"><path d="M105 104 50 77V58L22 44m74 74-54 25H16m200-43 67-32V47m-71 72 51 25h34M87 109H23m209-6h66"/>
+    <circle cx="19" cy="42" r="3"/><circle cx="13" cy="143" r="3"/><circle cx="283" cy="44" r="3"/><circle cx="300" cy="144" r="3"/></g>
+    <use href="#layer" y="38" opacity=".55"/><use href="#layer" y="19" opacity=".85"/><use href="#layer"/>
+    <ellipse cx="160" cy="90" rx="52" ry="23" stroke-dasharray="3 5"/>
+    <path d="M160 13q16 12 36 14v31q0 31-36 49-36-18-36-49V27q20-2 36-14Z" fill="var(--panel)" stroke-width="2"/>
+    <path d="M160 22q14 10 29 11v24q0 27-29 42-29-15-29-42V33q15-1 29-11Z" fill="#efc887"/>
+    <path d="m145 58 10 10 20-22" stroke="#241e15" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+</div>
+<section class="card">
+<div class="tabs">
+  <button id="site" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span data-en="HTTPS site">Site HTTPS</span></button>
+  <button id="project" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg><span data-en="Project">Projeto</span></button>
+</div>
+<div class="body">
 <div id="folder">
-<h2>Selecione a raiz do projeto</h2>
-<p>Usamos apenas nomes de arquivos para conferir a configuração. O navegador pode pedir confirmação de envio, mas a análise é local.</p>
+<h2 data-en="Select the project root folder">Selecione a raiz do projeto</h2>
+<p data-en="Only file names are checked. Your browser may ask you to confirm an upload, but the files stay on your device.">Verificamos apenas os nomes dos arquivos. O navegador pode pedir confirmação de envio, mas os arquivos ficam no seu dispositivo.</p>
 <input hidden type="file" webkitdirectory multiple id="files">
-<button class="primary" id="pick">Escolher pasta</button>
+<button class="primary" id="pick" data-en="Choose folder">Escolher pasta</button>
 </div>
 <div hidden id="web">
-<h2><label for="url">URL da loja</label></h2>
-<p>Consulte os cabeçalhos públicos sem enviar cookies ou credenciais.</p>
+<h2><label for="url" data-en="Store URL">URL da loja</label></h2>
+<p data-en="Review public headers without sending cookies or credentials.">Consulte os cabeçalhos públicos sem enviar cookies ou credenciais.</p>
+<div class="field">
 <input type="url" id="url" value="https://loja.brunnojob.tech/" maxlength="128" autocomplete="off" spellcheck="false">
-<button id="analyze" class="primary">Analisar URL</button>
-<p hidden id="schedule">A loja é verificada automaticamente a cada 6 horas. O botão carrega o último relatório publicado.</p>
-<p id="localHelp">Para usar a URL, execute <code>node server.js</code> e abra http://127.0.0.1:8787/.</p>
-<details><summary>Alternativa offline</summary>
-<h2><label for="response">Cabeçalhos da resposta HTTPS</label></h2>
-<p>Em Rede no navegador, selecione o documento HTML e copie só os cabeçalhos da resposta final. Remova cookies, tokens e dados pessoais.</p>
-<textarea id="response" rows="5" spellcheck="false" autocomplete="off" placeholder="Content-Type: text/html"></textarea>
-<button class="primary" id="check">Verificar cabeçalhos</button></details>
+<button id="analyze" class="primary"></button>
 </div>
-<button id="demo">Testar com exemplo</button>
+<p hidden id="schedule" data-en="Only this store is checked, every 6 hours. Open the latest published report above.">Apenas esta loja é verificada, a cada 6 horas. O botão acima abre o último relatório publicado.</p>
+<p id="localHelp"><span data-en="To use the URL, run">Para usar a URL, execute</span> <code>node server.js</code> <span data-en="and open">e abra</span> http://127.0.0.1:8787/.</p>
+<details><summary data-en="Check headers offline">Verificar cabeçalhos offline</summary>
+<h2><label for="response" data-en="HTTPS response headers">Cabeçalhos da resposta HTTPS</label></h2>
+<p data-en="In the browser’s Network panel, select the HTML document and copy only the final response headers. Remove cookies, tokens and personal data.">No painel Rede do navegador, selecione o documento HTML e copie só os cabeçalhos da resposta final. Remova cookies, tokens e dados pessoais.</p>
+<textarea id="response" rows="5" spellcheck="false" autocomplete="off" placeholder="Content-Type: text/html"></textarea>
+<button class="primary" id="check" data-en="Check headers">Verificar cabeçalhos</button></details>
+</div>
+</div>
+<button id="demo" data-en="Try an example">Testar com exemplo</button>
 </section>
 <p role="status" id="status"></p>
 <section hidden id="report">
-<div class="row"><h2 id="title"></h2><button id="export">Salvar JSON</button><button id="clear">Limpar</button></div>
-<p>Prioridade indica a ordem de revisão. Cada alerta precisa de confirmação no contexto do projeto.</p>
+<div class="row"><h2 id="title"></h2><button id="export" data-en="Save JSON">Salvar JSON</button><button id="clear" data-en="Clear">Limpar</button></div>
+<p data-en="Priority suggests what to review first. Confirm each alert in the context of your project.">A prioridade sugere o que revisar primeiro. Confirme cada alerta no contexto do projeto.</p>
 <div id="list"></div>
 </section>
 </main>
-<footer>FailureTools 1.2 &nbsp; / &nbsp; brunnnodeveloper</footer>
+<footer><span><span data-en="Developed by">Desenvolvido por</span> <a href="https://brunnojob.tech/">brunnojob</a></span><code>FailureTools / v1.2</code></footer>
 </body></html>
