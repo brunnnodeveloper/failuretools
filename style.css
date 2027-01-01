@@ -85,3 +85,8 @@ a {color:var(--accent); font-weight:700; text-decoration:none}
   input {font-size:13px; padding:14px 8px}
   footer {justify-content:center; flex-direction:column; gap:4px}
 }
+#theme {gap:7px; min-height:41px}
+@media(max-width:480px) {
+  header {flex-direction:column; align-items:stretch; padding:16px 0}
+  .controls {justify-content:space-between}
+}

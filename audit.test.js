@@ -81,3 +81,22 @@ test("servidor restringe origem e arquivos publicados", async t => {
   assert.equal((await post(origin)).status, 200);
   assert.equal((await fetch(origin + "/server.js")).status, 404);
 });
+
+test("Pages versions every interface asset by its published content", async t => {
+  const { mkdtemp, readFile, rm } = require("node:fs/promises");
+  const { tmpdir } = require("node:os");
+  const { join } = require("node:path");
+  const { createHash } = require("node:crypto");
+  const { publishInterface } = require("./pages.js");
+  const dir = await mkdtemp(join(tmpdir(), "failuretools-pages-"));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await publishInterface(dir);
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  const links = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(match => match[1]);
+  for (const name of ["style.css", "ui.js", "audit.js", "favicon.svg"]) {
+    const content = await readFile(join(dir, name));
+    const version = createHash("sha256").update(content).digest("hex").slice(0, 16);
+    assert.ok(links.includes(name + "?v=" + version));
+    assert.ok(!links.includes(name));
+  }
+});

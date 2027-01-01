@@ -83,6 +83,7 @@ function t(pt, en) {
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const label = theme === "dark" ? t("Usar tema claro", "Use light mode") : t("Usar tema escuro", "Use dark mode");
+  byId("themeLabel").textContent = theme === "dark" ? t("Modo claro", "Light mode") : t("Modo escuro", "Dark mode");
   byId("theme").title = label;
   byId("theme").setAttribute("aria-label", label);
 }
